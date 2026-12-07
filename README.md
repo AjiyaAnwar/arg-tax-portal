@@ -42,7 +42,7 @@ Copy `backend/.env.example` to `backend/.env` and configure credentials (never c
 - `QDRANT_HOST`, `QDRANT_PORT` (default `6335`), `QDRANT_COLLECTION_NAME` (`rag_knowledge_base`), `QDRANT_API_KEY`
 - `POSTGRES_HOST`, `POSTGRES_PORT` (`5432` default, or `5434` if `5432`/`5433` are occupied locally), `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
 - `REDIS_URL` (default `redis://localhost:6379/0`)
-- `BACKEND_HOST` (`0.0.0.0`), `BACKEND_PORT` (`8000` default, or `8001` if `8000` is in use)
+- `BACKEND_HOST` (`0.0.0.0`), `BACKEND_PORT` (`8000` default, or `8002` if `8000`/`8001` are in use)
 - `LLM_MODEL_NAME`, `LLM_API_KEY`, `LLM_BASE_URL`
 - `EMBEDDING_MODEL_NAME`, `EMBEDDING_API_KEY`, `EMBEDDING_BASE_URL`, `EMBEDDING_DIMENSION`
 
@@ -51,7 +51,7 @@ Copy `backend/.env.example` to `backend/.env` and configure credentials (never c
 ### Frontend (`frontend/.env`)
 Copy `frontend/.env.example` to `frontend/.env` and set the backend URL:
 ```env
-VITE_BACKEND_API_URL=http://localhost:8001
+VITE_BACKEND_API_URL=http://localhost:8002
 ```
 
 ---
@@ -138,7 +138,7 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -v
 
 ### Live CLI RAG Query Test
 ```bash
-backend\.venv\Scripts\python.exe backend\scripts\test_rag.py --url http://localhost:8001 --query "Explain the applicability of Section 111 of the Income Tax Ordinance, 2001."
+backend\.venv\Scripts\python.exe backend\scripts\test_rag.py --url http://localhost:8002 --query "Explain the applicability of Section 111 of the Income Tax Ordinance, 2001."
 ```
 
 ### Frontend Lint & Build
@@ -165,9 +165,9 @@ npm run build
    cd backend
    docker compose up -d --build
    ```
-2. Expose the backend port (`8001` or `8000`) with ngrok:
+2. Expose the backend port (`8002` or `8000`) with ngrok:
    ```bash
-   ngrok http 8001
+   ngrok http 8002
    ```
 3. Copy the `https://....ngrok-free.app` (or custom ngrok) URL into Vercel's `VITE_BACKEND_API_URL` or the frontend's ⚙️ Backend Settings modal.
 
@@ -175,7 +175,7 @@ npm run build
 
 ## 7. Troubleshooting
 
-- **Port conflicts (`5432` or `8000` already in use)**: Set `POSTGRES_PORT=5434` and `BACKEND_PORT=8001` in `backend/.env` and `VITE_BACKEND_API_URL=http://localhost:8001` in `frontend/.env`.
+- **Port conflicts (`5432` or `8000`/`8001` already in use)**: Set `POSTGRES_PORT=5434` and `BACKEND_PORT=8002` in `backend/.env` and `VITE_BACKEND_API_URL=http://localhost:8002` in `frontend/.env`.
 - **Qdrant `Can not create shard holder` on `v1.11.0`**: Use `qdrant/qdrant:latest` (already configured in `backend/docker-compose.yml`) if the existing `qdrant_storage` volume contains newer shard metadata.
 - **PostgreSQL `password authentication failed` on existing volume**: Docker Postgres only applies `POSTGRES_PASSWORD` on first volume initialization; sync `rag_admin` password in the running container or recreate a fresh volume if no audit data needs to be kept.
 - **Embedding/LLM `401` or connection refused**: Verify `LLM_API_KEY` and `EMBEDDING_BASE_URL` in `backend/.env` point to active endpoints with valid credentials.
